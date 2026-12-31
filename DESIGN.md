@@ -41,3 +41,11 @@ Self-hosted in `fonts/`, except Cormorant Garamond, which loads from Google Font
 ## Rules
 - Every claim is true; in-progress work says so.
 - No labels above headings, no gradients, no cards.
+
+## Motion
+- Text, figures and entries fade, sharpen and rise into place as they scroll into view, staggered; section numerals slide in and an ink rule draws under each heading.
+- Images wipe up from their bottom edge; the portrait's offset frame slides out after.
+- The hero mark draws itself; the ornament's rules grow out as its mark turns into place.
+- A hairline of ink across the top tracks reading progress; the ticker speeds up with scrolling and runs backwards while scrolling up.
+- Nav links get a sweeping underline on hover.
+- Reduced motion: none of the above; everything is shown in place.

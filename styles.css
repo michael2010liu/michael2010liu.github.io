@@ -333,3 +333,66 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
   .gate-name span, .gate-name em, .gate-label, .gate-enter { animation-name: fade; }
   .gate.is-leaving * { transform: none !important; }
 }
+
+/* ---------- Motion ---------- */
+/* Scroll progress: a hairline of ink across the top of the window */
+.progress { position: fixed; inset: 0 0 auto; z-index: 11; height: 2px; background: var(--ink); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); pointer-events: none; }
+
+/* Heading rule: a short ink line under each section title */
+.read h2::after { content: ""; display: block; width: 3.5rem; height: 1px; margin-top: 1.1rem; background: var(--ink); transform-origin: 0 50%; }
+
+/* Scroll reveals (main.js adds .reveal, then .is-in when it comes into view) */
+.reveal { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity 900ms var(--ease-out) var(--d, 0ms), transform 1100ms var(--ease-out) var(--d, 0ms), filter 900ms var(--ease-out) var(--d, 0ms); }
+.reveal.is-in { opacity: 1; transform: none; filter: none; }
+.read h2.reveal::before { opacity: 0; translate: -2.5rem 0; transition: opacity 900ms var(--ease-out), translate 1200ms var(--ease-out); transition-delay: calc(var(--d, 0ms) + 150ms); }
+.read h2.reveal::after { transform: scaleX(0); transition: transform 1000ms var(--ease-in-out) calc(var(--d, 0ms) + 300ms); }
+.read h2.reveal.is-in::before { opacity: 1; translate: none; }
+.read h2.reveal.is-in::after { transform: none; }
+/* images wipe up from the bottom edge; the portrait's frame slides out after */
+.reveal img { clip-path: inset(100% -2rem -2rem -1rem); scale: 1.06; transition: clip-path 1300ms var(--ease-in-out) var(--d, 0ms), scale 1600ms var(--ease-out) var(--d, 0ms), box-shadow 600ms var(--ease-out), translate 600ms var(--ease-out); }
+.reveal.is-in img { clip-path: inset(-1rem -2rem -2rem -1rem); scale: 1; }
+.portrait.reveal img { box-shadow: 0 0 0 -1px var(--ground), 0 0 0 0 var(--ink); }
+.portrait.reveal.is-in img { box-shadow: 0.75rem 0.75rem 0 -1px var(--ground), 0.75rem 0.75rem 0 0 var(--ink); transition-delay: var(--d, 0ms), var(--d, 0ms), calc(var(--d, 0ms) + 1000ms), 0ms; }
+@media (hover: hover) and (pointer: fine) {
+  .portrait.reveal.is-in img:hover { translate: -4px -4px; box-shadow: 1.1rem 1.1rem 0 -1px var(--ground), 1.1rem 1.1rem 0 0 var(--ink); transition-delay: 0ms; }
+}
+/* ornament: rules grow out from the mark, which turns into place */
+.ornament.reveal::before, .ornament.reveal::after { transform: scaleX(0); transition: transform 1200ms var(--ease-in-out) calc(var(--d, 0ms) + 100ms); }
+.ornament.reveal::before { transform-origin: 100% 50%; }
+.ornament.reveal::after { transform-origin: 0 50%; }
+.ornament.reveal .mark { rotate: -120deg; transition: rotate 1400ms var(--ease-out) var(--d, 0ms); }
+.ornament.reveal.is-in::before, .ornament.reveal.is-in::after { transform: none; }
+.ornament.reveal.is-in .mark { rotate: none; }
+
+/* The mark draws itself: circle first, then the trace */
+.mark circle { stroke-dasharray: 92; }
+.mark path { stroke-dasharray: 60; }
+.js .mark-lg circle { animation: draw 1300ms var(--ease-in-out) 200ms both; }
+.js .mark-lg path { animation: draw 1100ms var(--ease-in-out) 900ms both; }
+@keyframes draw { from { stroke-dashoffset: var(--len, 92); } }
+.mark path { --len: 60; }
+@media (hover: hover) and (pointer: fine) { .wordmark:hover .mark path { animation: draw 700ms var(--ease-in-out); } }
+.ornament .mark path, .ornament .mark circle { animation: none; }
+
+/* Hero extras: rails fade in late, the scroll cue breathes */
+.js .rail { animation: fade 1400ms var(--ease-out) 1200ms both; }
+.js .scroll-cue { animation: fade 1000ms var(--ease-out) 1500ms both; }
+.scroll-cue svg { animation: bob 2.4s var(--ease-in-out) infinite; }
+@keyframes bob { 50% { transform: translateY(7px); } }
+.gate-on .mark-lg *, .gate-on .rail, .gate-on .scroll-cue { animation-play-state: paused; }
+
+/* Links: an underline sweeps in under nav items; the email turns italic */
+.top nav a { position: relative; }
+.top nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.7rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform 350ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .top nav a:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
+  .mail:hover { font-style: italic; }
+  .elsewhere a { transition: color 150ms ease, letter-spacing 300ms var(--ease-out); }
+  .elsewhere a:hover { color: var(--ink); letter-spacing: 0.06em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal img, .read h2.reveal::before, .read h2.reveal::after, .ornament.reveal::before, .ornament.reveal::after, .ornament.reveal .mark { transition: none; }
+  .js .mark-lg circle, .js .mark-lg path, .scroll-cue svg, .wordmark:hover .mark path { animation: none; }
+  .top nav a::after { transition: none; }
+}

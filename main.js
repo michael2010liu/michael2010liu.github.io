@@ -503,3 +503,47 @@
   measure();
   start();
 })();
+
+// Scroll reveals: things fade and sharpen into place as they enter the view,
+// staggered when several arrive together.
+(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const els = document.querySelectorAll(".intro > p, .portrait, .montage-fig, .read h2, .read section > p, .entry > *, .builds dt, .builds dd, .ornament, .closing > p, .foot");
+  const io = new IntersectionObserver((entries) => {
+    let i = 0;
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.style.setProperty("--d", `${Math.min(i++, 6) * 90}ms`);
+      e.target.classList.add("is-in");
+      io.unobserve(e.target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
+  els.forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+})();
+
+// Scroll progress hairline, and a ticker that speeds up with the scroll and
+// runs backwards while you scroll up.
+(() => {
+  const bar = document.querySelector(".progress");
+  const track = document.querySelector(".ticker-track");
+  const anim = track && track.getAnimations ? track.getAnimations()[0] : null;
+  let lastY = window.scrollY, dir = 1, boost = 0, raf = 0;
+  function spin() {
+    boost *= 0.93;
+    if (boost < 0.02) boost = 0;
+    anim.updatePlaybackRate(1 + dir * boost);
+    raf = boost ? requestAnimationFrame(spin) : 0;
+  }
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.setProperty("--p", max > 0 ? (window.scrollY / max).toFixed(4) : 0);
+    const dy = window.scrollY - lastY;
+    lastY = window.scrollY;
+    if (!anim || !dy) return;
+    dir = Math.sign(dy);
+    boost = Math.min(8, boost + Math.abs(dy) / 25);
+    if (!raf) raf = requestAnimationFrame(spin);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
