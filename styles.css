@@ -396,3 +396,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
   .js .mark-lg circle, .js .mark-lg path, .scroll-cue svg, .wordmark:hover .mark path { animation: none; }
   .top nav a::after { transition: none; }
 }
+
+@media print {
+  .reveal, .reveal img { opacity: 1; transform: none; filter: none; clip-path: none; scale: 1; transition: none; }
+  .read h2.reveal::before { opacity: 1; translate: none; }
+  .read h2.reveal::after, .ornament.reveal::before, .ornament.reveal::after { transform: none; }
+  .ornament.reveal .mark { rotate: none; }
+  .progress { display: none; }
+}

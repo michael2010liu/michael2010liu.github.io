@@ -519,6 +519,11 @@
     }
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
   els.forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+  // Focus can land in a block that hasn't been revealed yet without scrolling.
+  document.addEventListener("focusin", (e) => {
+    const el = e.target.closest(".reveal:not(.is-in)");
+    if (el) { el.classList.add("is-in"); io.unobserve(el); }
+  });
 })();
 
 // Scroll progress hairline, and a ticker that speeds up with the scroll and
