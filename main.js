@@ -8,8 +8,8 @@
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const behind = document.querySelectorAll(".skip, .top, main, .foot, .flutter");
-  behind.forEach((el) => (el.inert = true));
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const restoration = history.scrollRestoration;
+  if (restoration) history.scrollRestoration = "manual";
   window.scrollTo(0, 0);
 
   const btn = gate.querySelector(".gate-enter");
@@ -106,6 +106,7 @@
     setTimeout(() => {
       root.classList.remove("gate-on");
       behind.forEach((el) => (el.inert = false));
+      if (restoration) history.scrollRestoration = restoration;
     }, reduce ? 0 : 650);
     setTimeout(() => {
       cancelAnimationFrame(raf);
@@ -118,6 +119,11 @@
   }
   btn.addEventListener("click", enter);
   window.addEventListener("keydown", onKey);
+
+  // Only lock the page once the gate can be dismissed (see the fallback in <head>).
+  behind.forEach((el) => (el.inert = true));
+  gate.focus({ preventScroll: true });
+  root.dataset.gateReady = "";
 })();
 
 // Synthetic EEG montage. Everything here is generated, not recorded.
