@@ -28,12 +28,16 @@
       var seen = false;
       try { seen = sessionStorage.getItem("entered") === "1"; } catch (e) {}
       r.classList.add(location.hash || seen ? "gate-off" : "gate-on");
+      // If main.js never wires up the gate, don't leave the site behind it.
+      addEventListener("load", function () {
+        if (!r.hasAttribute("data-gate-ready")) { r.classList.remove("gate-on"); r.classList.add("gate-off"); }
+      });
     })(document.documentElement);
   </script>
 </head>
 <body>
   <!-- Enter screen: shown once per visit, before the site. main.js runs it. -->
-  <div class="gate" role="dialog" aria-modal="true" aria-label="Welcome">
+  <div class="gate" role="dialog" aria-modal="true" aria-label="Welcome" tabindex="-1">
     <canvas class="gate-trace" aria-hidden="true"></canvas>
     <p class="gate-meta gate-tl">Michael Liu<span class="gate-sub"><br>Cognitive &amp; computational neuroscience</span></p>
     <p class="gate-meta gate-tr">Bay Area, California<br><span class="gate-clock">Rec 00:00.00</span></p>

@@ -269,6 +269,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
   transition: clip-path 1000ms var(--ease-in-out) 200ms;
 }
 .gate-off .gate { display: none; }
+.gate:focus { outline: none; }
 .gate-on body { overflow: hidden; }
 .gate-on [data-enter], .gate-on .pursuit .w { animation-play-state: paused; }
 
