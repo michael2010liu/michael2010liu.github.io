@@ -1,3 +1,125 @@
+// Enter screen: a single live (synthetic) EEG trace under the name, until the
+// visitor enters. Once per tab session; skipped when arriving on a #link.
+(() => {
+  const root = document.documentElement;
+  const gate = document.querySelector(".gate");
+  if (!gate) return;
+  if (!root.classList.contains("gate-on")) { gate.remove(); return; }
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const behind = document.querySelectorAll(".skip, .top, main, .foot, .flutter");
+  behind.forEach((el) => (el.inert = true));
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+
+  const btn = gate.querySelector(".gate-enter");
+  const clock = gate.querySelector(".gate-clock");
+  const canvas = gate.querySelector(".gate-trace");
+  const ctx = canvas.getContext("2d");
+  const css = getComputedStyle(root);
+  const INK = css.getPropertyValue("--ink").trim();
+  const GRID = css.getPropertyValue("--grid").trim();
+
+  const FS = 200, SECS = 6, N = FS * SECS;
+  const buf = new Float32Array(N);
+  let head = 0, t = 0, gain = 1, target = 1, spike = -1, pA = 0, pT = 0, pink = 0;
+  const gaussian = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 0.87;
+  function sample() {
+    const dt = 1 / FS;
+    t += dt;
+    gain += (target - gain) * 0.006;
+    pA += 2 * Math.PI * 10 * dt;
+    pT += 2 * Math.PI * 5.5 * dt;
+    pink = pink * 0.96 + gaussian() * 2.2;
+    let v = gain * 30 * (0.7 + 0.3 * Math.sin(t * 0.8)) * Math.sin(pA) + 6 * Math.sin(pT) + pink;
+    if (spike >= 0) {
+      const x = spike / 0.3;
+      if (x < 1) v += Math.sin(Math.PI * 2 * x) * Math.sin(Math.PI * x) * 260;
+      spike += dt;
+      if (spike > 0.3) spike = -1;
+    }
+    buf[head] = v;
+    head = (head + 1) % N;
+  }
+  for (let k = 0; k < N; k++) sample();
+
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = GRID;
+    for (let s = 1; s < SECS; s++) {
+      const x = Math.round((s / SECS) * W) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    const y0 = H * 0.5, scale = Math.min(1.4, H / 650);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.25;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    const step = Math.max(1, Math.floor(N / W));
+    for (let k = 0; k < N; k += step) {
+      const x = (k / (N - 1)) * W, y = y0 - buf[(head + k) % N] * scale;
+      k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  const t0 = performance.now();
+  const pad = (n) => String(n).padStart(2, "0");
+  let raf = 0, last = 0, acc = 0;
+  function frame(now) {
+    const dt = Math.min(0.1, (now - (last || now)) / 1000);
+    last = now;
+    acc += dt * FS;
+    while (acc >= 1) { sample(); acc -= 1; }
+    draw();
+    const e = (now - t0) / 1000;
+    clock.textContent = `Rec ${pad(Math.floor(e / 60))}:${pad(Math.floor(e % 60))}.${pad(Math.floor((e % 1) * 100))}`;
+    raf = requestAnimationFrame(frame);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  if (!reduce) raf = requestAnimationFrame(frame);
+
+  // Attention raises the amplitude; entering fires one large spike.
+  btn.addEventListener("pointerenter", () => (target = 2.2));
+  btn.addEventListener("pointerleave", () => (target = 1));
+  btn.addEventListener("focus", () => (target = 2.2));
+  btn.addEventListener("blur", () => (target = 1));
+
+  let leaving = false;
+  function enter() {
+    if (leaving) return;
+    leaving = true;
+    try { sessionStorage.setItem("entered", "1"); } catch (e) {}
+    spike = 0;
+    gate.classList.add("is-leaving");
+    window.removeEventListener("keydown", onKey);
+    setTimeout(() => {
+      root.classList.remove("gate-on");
+      behind.forEach((el) => (el.inert = false));
+    }, reduce ? 0 : 650);
+    setTimeout(() => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      gate.remove();
+    }, reduce ? 350 : 1400);
+  }
+  function onKey(e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); }
+  }
+  btn.addEventListener("click", enter);
+  window.addEventListener("keydown", onKey);
+})();
+
 // Synthetic EEG montage. Everything here is generated, not recorded.
 (() => {
   const canvas = document.getElementById("eeg");

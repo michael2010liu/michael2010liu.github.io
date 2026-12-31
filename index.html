@@ -22,9 +22,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <script>document.documentElement.classList.add("js")</script>
+  <script>
+    (function (r) {
+      r.classList.add("js");
+      var seen = false;
+      try { seen = sessionStorage.getItem("entered") === "1"; } catch (e) {}
+      r.classList.add(location.hash || seen ? "gate-off" : "gate-on");
+    })(document.documentElement);
+  </script>
 </head>
 <body>
+  <!-- Enter screen: shown once per visit, before the site. main.js runs it. -->
+  <div class="gate" role="dialog" aria-modal="true" aria-label="Welcome">
+    <canvas class="gate-trace" aria-hidden="true"></canvas>
+    <p class="gate-meta gate-tl">Michael Liu<span class="gate-sub"><br>Cognitive &amp; computational neuroscience</span></p>
+    <p class="gate-meta gate-tr">Bay Area, California<br><span class="gate-clock">Rec 00:00.00</span></p>
+    <p class="gate-name" aria-hidden="true"><span>Michael</span><em>Liu</em></p>
+    <button class="gate-enter" type="button">
+      <svg class="gate-ring" viewBox="0 0 200 200" aria-hidden="true"><path id="gate-ring-path" d="M100 100m-82 0a82 82 0 1 1 164 0a82 82 0 1 1-164 0" fill="none"/><text><textPath href="#gate-ring-path" textLength="512" lengthAdjust="spacing">in pursuit of understanding the human brain ·</textPath></text></svg>
+      <span class="gate-label">Enter</span>
+    </button>
+    <p class="gate-meta gate-bl">Fp1 · synthetic EEG · 200&nbsp;Hz</p>
+    <p class="gate-meta gate-br"><span class="gate-key">Press Enter</span><span class="gate-tap">Tap to enter</span></p>
+  </div>
+
   <a class="skip" href="#research">Skip to research</a>
 
   <!-- Butterflies scattered in the margins, behind everything. --x: 0 = page edge, 1 = beside the text column; --y: % down the page -->
@@ -66,13 +87,18 @@
         <p class="hero-sub" data-enter><em>i'm a student researcher concentrating in cognitive and computational neuroscience. my specific curiosities are in memory encoding, spatial navigation, and alzheimer's. to contact me, <a href="mailto:michael2010liu@gmail.com">email me here</a>.</em></p>
         <p class="hero-new" data-enter><span>New:</span> <a href="#asgsr-2026">Poster at ASGSR, December 2026</a></p>
       </div>
+      <p class="rail rail-l" aria-hidden="true">Cognitive &amp; computational neuroscience</p>
+      <p class="rail rail-r" aria-hidden="true">Fp1 — O2 · eyes closed · 10&nbsp;Hz</p>
       <a class="scroll-cue" href="#intro">Scroll for my research<svg aria-hidden="true" viewBox="0 0 16 40"><path d="M8 1v37M3 33l5 5 5-5"/></svg></a>
     </section>
+
+    <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>memory encoding</span><span>spatial navigation</span><span>alzheimer's</span><span>EEG</span><span>machine learning</span><span>simulation</span><span>fMRI</span><span>memory encoding</span><span>spatial navigation</span><span>alzheimer's</span><span>EEG</span><span>machine learning</span><span>simulation</span><span>fMRI</span></div></div>
 
     <article class="read">
       <section id="intro" class="intro" aria-label="Introduction">
         <figure class="portrait">
-          <img src="assets/michael.webp" width="480" height="600" alt="Michael Liu in a pinstripe suit and light blue tie, smiling, in a stadium lit pink at night." loading="lazy">
+          <img src="assets/michael.webp" width="480" height="600" alt="Michael Liu in a navy Columbia University polo and a backwards white cap, on a balcony above palm trees, a pool and the sea." loading="lazy">
+          <figcaption>Fig. 0 — Michael Liu</figcaption>
         </figure>
         <p>I work on the brain with EEG, machine learning and simulation, and I'm now curious and learning about fMRI. Most recently I analyzed EEG in the Parra Lab at the City College of New York, taking recordings of people reading and navigating virtual spaces from raw signal to models of how the brain tracks what it perceives.</p>
         <p>The thread through my work is the human brain and body under complex or extreme conditions, studied computationally: in a lab's EEG recordings, in low Earth orbit on the ISS, and in the datasets that train diagnostic models.</p>

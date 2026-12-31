@@ -128,7 +128,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
   font: 500 clamp(3rem, 7.6vw, 5.25rem)/1 var(--display); letter-spacing: 0;
 }
 .mark-lg { width: 1.05em; height: 1.05em; stroke-width: 1; }
-.hero h1 { font-family: var(--display); font-size: clamp(2rem, 3.7vw, 2.8rem); line-height: 1.18; font-weight: 400; font-style: italic; letter-spacing: 0; max-width: 26ch; }
+.hero h1 { font-family: var(--display); font-size: clamp(2.3rem, 5vw, 3.9rem); line-height: 1.04; font-weight: 400; font-style: italic; letter-spacing: -0.01em; max-width: 17ch; margin-left: clamp(0rem, 9vw, 6.5rem); }
 .hero-sub { margin: 2.25rem 0 0; color: var(--ink-2); font-size: clamp(1.2rem, 2vw, 1.45rem); line-height: 1.5; max-width: 40ch; }
 .hero-new { margin: 3.5rem 0 0; font-size: clamp(1.1rem, 1.7vw, 1.3rem); }
 .hero-new span { color: var(--ink-3); }
@@ -152,13 +152,15 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
 @media (prefers-reduced-motion: reduce) { .js [data-enter], .js .pursuit .w { animation-name: fade; } }
 
 /* ---------- Long-form column ---------- */
-.read { width: min(100% - 2 * var(--gut), var(--measure)); margin-inline: auto; padding: clamp(4rem, 10vh, 6rem) 0 4rem; }
+.read { width: min(100% - 2 * var(--gut), var(--measure)); margin-inline: auto; padding: clamp(4rem, 10vh, 6rem) 0 4rem; counter-reset: sec; }
 .read p { margin: 0 0 1.25em; text-wrap: pretty; }
 .read .meta, .read .mail-line, .read .elsewhere { text-align: left; hyphens: manual; }
 .intro > p:first-of-type { font-size: 1.12em; line-height: 1.62; }
 .intro::after { content: ""; display: block; clear: both; }
 .portrait { float: right; width: 13rem; margin: 0.4rem 0 1rem 2rem; }
-.portrait img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--grid-strong); }
+.portrait img { display: block; width: 100%; height: auto; border-radius: 2px; box-shadow: 0.75rem 0.75rem 0 -1px var(--ground), 0.75rem 0.75rem 0 0 var(--ink); }
+.portrait figcaption { margin-top: 1.25rem; font: 400 0.72rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+@media (min-width: 1100px) { .portrait { width: 16rem; margin-right: -6rem; } }
 @media (max-width: 640px) { .portrait { float: none; width: min(100%, 15rem); margin: 0 0 1.75rem; } }
 .entry-fig { margin: 1.25rem 0 0; max-width: 30rem; }
 .entry-fig-wide { max-width: none; }
@@ -225,4 +227,108 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
 @media (pointer: fine) {
   html { cursor: url("assets/cursor/arrow.svg") 3 2, auto; }
   a, button, .state-btn, .pause { cursor: url("assets/cursor/link.svg") 14 14, pointer; }
+}
+
+/* ---------- Section numerals: hollow, hung in the left margin ---------- */
+.read h2 { position: relative; }
+.read h2::before {
+  counter-increment: sec; content: counter(sec, decimal-leading-zero);
+  position: absolute; right: calc(100% + 1.75rem); top: -0.12em;
+  font: italic 400 clamp(4rem, 7vw, 6.5rem)/0.8 var(--display);
+  color: transparent; -webkit-text-stroke: 1px var(--ink);
+}
+@media (max-width: 1100px) {
+  .read h2::before { position: static; display: inline-block; margin-right: 0.35em; font-size: 1.5em; vertical-align: -0.12em; }
+}
+
+/* ---------- Hero rails: vertical mono captions at the screen edges ---------- */
+.rail {
+  position: absolute; top: 50%; margin: 0;
+  writing-mode: vertical-rl;
+  font: 400 0.72rem/1 var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-3);
+  white-space: nowrap;
+}
+.rail-l { left: 1.4rem; transform: translateY(-50%) rotate(180deg); }
+.rail-r { right: 1.4rem; transform: translateY(-50%); }
+@media (max-width: 760px) { .rail { display: none; } }
+
+/* ---------- Ticker: research interests running across the page ---------- */
+.ticker { overflow: hidden; border-block: 1px solid var(--ink); padding: 0.85rem 0; background: var(--ground); }
+.ticker-track { display: flex; width: max-content; animation: ticker 48s linear infinite; }
+.ticker span { font: italic 400 clamp(1.6rem, 3vw, 2.4rem)/1 var(--display); white-space: nowrap; padding-right: 1.1em; }
+.ticker span::after { content: ""; display: inline-block; width: 0.28em; height: 0.28em; margin-left: 1.1em; border: 1px solid currentColor; border-radius: 50%; vertical-align: 0.3em; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+/* ---------- Enter screen ---------- */
+.gate { display: none; }
+.js .gate {
+  display: block; position: fixed; inset: 0; z-index: 50;
+  background: var(--ground); color: var(--ink); overflow: hidden;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1000ms var(--ease-in-out) 200ms;
+}
+.gate-off .gate { display: none; }
+.gate-on body { overflow: hidden; }
+.gate-on [data-enter], .gate-on .pursuit .w { animation-play-state: paused; }
+
+.gate-trace { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.gate-meta {
+  position: absolute; z-index: 3; margin: 0;
+  font: 400 0.72rem/1.6 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.gate-tl { top: 1.5rem; left: var(--gut); }
+.gate-tr { top: 1.5rem; right: var(--gut); text-align: right; }
+.gate-bl { bottom: 1.5rem; left: var(--gut); }
+.gate-br { bottom: 1.5rem; right: var(--gut); text-align: right; }
+.gate-tap { display: none; }
+@media (hover: none) { .gate-key { display: none; } .gate-tap { display: inline; } }
+
+.gate-name { position: absolute; inset: 0; z-index: 0; margin: 0; font: 400 clamp(5.5rem, 21vw, 22rem)/0.8 var(--display); letter-spacing: -0.035em; pointer-events: none; }
+.gate-name span, .gate-name em { position: absolute; white-space: nowrap; }
+.gate-name span { top: 11vh; left: calc(var(--gut) - 0.04em); }
+.gate-name em { bottom: 9vh; right: var(--gut); font-weight: 400; }
+
+.gate-enter {
+  position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%;
+  width: clamp(9.5rem, 15vw, 12.5rem); aspect-ratio: 1; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid var(--ink); border-radius: 50%;
+  background: var(--ground); color: var(--ink); cursor: pointer;
+  transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out), scale 160ms var(--ease-out);
+}
+.gate-enter:active { scale: 0.97; }
+.gate-enter:focus-visible { outline-offset: 6px; border-radius: 50%; }
+.gate-ring { position: absolute; inset: 0.45rem; width: calc(100% - 0.9rem); height: calc(100% - 0.9rem); animation: spin 28s linear infinite; }
+.gate-ring text { fill: currentColor; font: 500 10.5px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; }
+.gate-label { font: italic 400 clamp(1.7rem, 2.4vw, 2.2rem)/1 var(--display); }
+@keyframes spin { to { rotate: 360deg; } }
+@media (hover: hover) and (pointer: fine) { .gate-enter:hover { background: var(--ink); color: var(--ground); } }
+
+/* intro: name and corners rise in, the button follows */
+.gate-name span, .gate-name em, .gate-meta, .gate-enter > * { animation: enter 900ms var(--ease-out) both; }
+.gate-name em { animation-delay: 120ms; }
+.gate-meta { animation-name: fade; animation-delay: 300ms; }
+.gate-enter { animation: fade 700ms var(--ease-out) 450ms both; }
+
+/* leaving: everything lifts, then the paper is pulled up like a curtain */
+.gate.is-leaving { clip-path: inset(0 0 100% 0); pointer-events: none; }
+.gate.is-leaving .gate-name span, .gate.is-leaving .gate-name em, .gate.is-leaving .gate-meta, .gate.is-leaving .gate-enter {
+  opacity: 0; transform: translateY(-6vh);
+  transition: opacity 500ms var(--ease-out), transform 700ms var(--ease-in-out);
+}
+.gate.is-leaving .gate-name em { transition-delay: 60ms; }
+
+@media (max-width: 640px) {
+  .gate-name span { top: 14vh; }
+  .gate-name em { bottom: 14vh; }
+  .gate-sub, .gate-bl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .gate { transition: opacity 300ms ease; }
+  .gate.is-leaving { clip-path: none; opacity: 0; }
+  .gate-ring { animation: none; }
+  .gate-name span, .gate-name em, .gate-enter > *, .gate-enter { animation-name: fade; }
+  .gate.is-leaving * { transform: none !important; }
 }
