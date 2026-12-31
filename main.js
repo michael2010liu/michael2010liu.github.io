@@ -1,3 +1,131 @@
+// Enter screen: a single live (synthetic) EEG trace under the name, until the
+// visitor enters. Once per tab session; skipped when arriving on a #link.
+(() => {
+  const root = document.documentElement;
+  const gate = document.querySelector(".gate");
+  if (!gate) return;
+  if (!root.classList.contains("gate-on")) { gate.remove(); return; }
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const behind = document.querySelectorAll(".skip, .top, main, .foot, .flutter");
+  const restoration = history.scrollRestoration;
+  if (restoration) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+
+  const btn = gate.querySelector(".gate-enter");
+  const clock = gate.querySelector(".gate-clock");
+  const canvas = gate.querySelector(".gate-trace");
+  const ctx = canvas.getContext("2d");
+  const css = getComputedStyle(root);
+  const INK = css.getPropertyValue("--ink").trim();
+  const GRID = css.getPropertyValue("--grid").trim();
+
+  const FS = 200, SECS = 6, N = FS * SECS;
+  const buf = new Float32Array(N);
+  let head = 0, t = 0, gain = 1, target = 1, spike = -1, pA = 0, pT = 0, pink = 0;
+  const gaussian = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 0.87;
+  function sample() {
+    const dt = 1 / FS;
+    t += dt;
+    gain += (target - gain) * 0.006;
+    pA += 2 * Math.PI * 10 * dt;
+    pT += 2 * Math.PI * 5.5 * dt;
+    pink = pink * 0.96 + gaussian() * 2.2;
+    let v = gain * 30 * (0.7 + 0.3 * Math.sin(t * 0.8)) * Math.sin(pA) + 6 * Math.sin(pT) + pink;
+    if (spike >= 0) {
+      const x = spike / 0.3;
+      if (x < 1) v += Math.sin(Math.PI * 2 * x) * Math.sin(Math.PI * x) * 260;
+      spike += dt;
+      if (spike > 0.3) spike = -1;
+    }
+    buf[head] = v;
+    head = (head + 1) % N;
+  }
+  for (let k = 0; k < N; k++) sample();
+
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = GRID;
+    for (let s = 1; s < SECS; s++) {
+      const x = Math.round((s / SECS) * W) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    const y0 = H * 0.5, scale = Math.min(1.4, H / 650);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.25;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    const step = Math.max(1, Math.floor(N / W));
+    for (let k = 0; k < N; k += step) {
+      const x = (k / (N - 1)) * W, y = y0 - buf[(head + k) % N] * scale;
+      k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  const t0 = performance.now();
+  const pad = (n) => String(n).padStart(2, "0");
+  let raf = 0, last = 0, acc = 0;
+  function frame(now) {
+    const dt = Math.min(0.1, (now - (last || now)) / 1000);
+    last = now;
+    acc += dt * FS;
+    while (acc >= 1) { sample(); acc -= 1; }
+    draw();
+    const e = (now - t0) / 1000;
+    clock.textContent = `Rec ${pad(Math.floor(e / 60))}:${pad(Math.floor(e % 60))}.${pad(Math.floor((e % 1) * 100))}`;
+    raf = requestAnimationFrame(frame);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  if (!reduce) raf = requestAnimationFrame(frame);
+
+  // Attention raises the amplitude; entering fires one large spike.
+  btn.addEventListener("pointerenter", () => (target = 2.2));
+  btn.addEventListener("pointerleave", () => (target = 1));
+  btn.addEventListener("focus", () => (target = 2.2));
+  btn.addEventListener("blur", () => (target = 1));
+
+  let leaving = false;
+  function enter() {
+    if (leaving) return;
+    leaving = true;
+    try { sessionStorage.setItem("entered", "1"); } catch (e) {}
+    spike = 0;
+    gate.classList.add("is-leaving");
+    window.removeEventListener("keydown", onKey);
+    setTimeout(() => {
+      root.classList.remove("gate-on");
+      behind.forEach((el) => (el.inert = false));
+      if (restoration) history.scrollRestoration = restoration;
+    }, reduce ? 0 : 650);
+    setTimeout(() => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      gate.remove();
+    }, reduce ? 350 : 1400);
+  }
+  function onKey(e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); }
+  }
+  btn.addEventListener("click", enter);
+  window.addEventListener("keydown", onKey);
+
+  // Only lock the page once the gate can be dismissed (see the fallback in <head>).
+  behind.forEach((el) => (el.inert = true));
+  gate.focus({ preventScroll: true });
+  root.dataset.gateReady = "";
+})();
+
 // Synthetic EEG montage. Everything here is generated, not recorded.
 (() => {
   const canvas = document.getElementById("eeg");
@@ -374,4 +502,48 @@
   window.addEventListener("load", measure);
   measure();
   start();
+})();
+
+// Scroll reveals: things fade and sharpen into place as they enter the view,
+// staggered when several arrive together.
+(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const els = document.querySelectorAll(".intro > p, .portrait, .montage-fig, .read h2, .read section > p, .entry > *, .builds dt, .builds dd, .ornament, .closing > p, .foot");
+  const io = new IntersectionObserver((entries) => {
+    let i = 0;
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.style.setProperty("--d", `${Math.min(i++, 6) * 90}ms`);
+      e.target.classList.add("is-in");
+      io.unobserve(e.target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
+  els.forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+})();
+
+// Scroll progress hairline, and a ticker that speeds up with the scroll and
+// runs backwards while you scroll up.
+(() => {
+  const bar = document.querySelector(".progress");
+  const track = document.querySelector(".ticker-track");
+  const anim = track && track.getAnimations ? track.getAnimations()[0] : null;
+  let lastY = window.scrollY, dir = 1, boost = 0, raf = 0;
+  function spin() {
+    boost *= 0.93;
+    if (boost < 0.02) boost = 0;
+    anim.updatePlaybackRate(1 + dir * boost);
+    raf = boost ? requestAnimationFrame(spin) : 0;
+  }
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.setProperty("--p", max > 0 ? (window.scrollY / max).toFixed(4) : 0);
+    const dy = window.scrollY - lastY;
+    lastY = window.scrollY;
+    if (!anim || !dy) return;
+    dir = Math.sign(dy);
+    boost = Math.min(8, boost + Math.abs(dy) / 25);
+    if (!raf) raf = requestAnimationFrame(spin);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 })();
