@@ -308,7 +308,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
 @media (hover: hover) and (pointer: fine) { .gate-enter:hover { background: var(--ink); color: var(--ground); } }
 
 /* intro: name and corners rise in, the button follows */
-.gate-name span, .gate-name em, .gate-meta, .gate-enter > * { animation: enter 900ms var(--ease-out) both; }
+.gate-name span, .gate-name em, .gate-meta, .gate-label { animation: enter 900ms var(--ease-out) both; }
 .gate-name em { animation-delay: 120ms; }
 .gate-meta { animation-name: fade; animation-delay: 300ms; }
 .gate-enter { animation: fade 700ms var(--ease-out) 450ms both; }
@@ -316,10 +316,10 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
 /* leaving: everything lifts, then the paper is pulled up like a curtain */
 .gate.is-leaving { clip-path: inset(0 0 100% 0); pointer-events: none; }
 .gate.is-leaving .gate-name span, .gate.is-leaving .gate-name em, .gate.is-leaving .gate-meta, .gate.is-leaving .gate-enter {
-  opacity: 0; transform: translateY(-6vh);
-  transition: opacity 500ms var(--ease-out), transform 700ms var(--ease-in-out);
+  animation: leave 700ms var(--ease-in-out) both;
 }
-.gate.is-leaving .gate-name em { transition-delay: 60ms; }
+.gate.is-leaving .gate-name em { animation-delay: 60ms; }
+@keyframes leave { to { opacity: 0; transform: translateY(-6vh); } }
 
 @media (max-width: 640px) {
   .gate-name span { top: 14vh; }
@@ -330,6 +330,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; text-wrap: 
   .js .gate { transition: opacity 300ms ease; }
   .gate.is-leaving { clip-path: none; opacity: 0; }
   .gate-ring { animation: none; }
-  .gate-name span, .gate-name em, .gate-enter > *, .gate-enter { animation-name: fade; }
+  .gate-name span, .gate-name em, .gate-label, .gate-enter { animation-name: fade; }
   .gate.is-leaving * { transform: none !important; }
 }
